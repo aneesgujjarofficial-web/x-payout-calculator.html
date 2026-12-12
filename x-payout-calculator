@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>X Payout Calculator</title>
+<style>
+  :root {
+    --bg: #000000;
+    --card: #16181c;
+    --text: #e7e9ea;
+    --sub: #71767b;
+    --primary: #1d9bf0;
+    --primary-hover: #1a8cd8;
+    --border: #2f3336;
+    --result-bg: #1a2733;
+    --shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.6);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .header {
+    padding: 28px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo svg {
+    width: 36px;
+    height: 36px;
+    fill: #e7e9ea;
+  }
+  .brand-text h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--sub);
+    margin-top: 2px;
+  }
+  .body {
+    padding: 28px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .field {
+    margin-bottom: 20px;
+  }
+  select, input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 15px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: #000000;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+  select:focus, input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(29, 155, 240, 0.15);
+  }
+  .custom-field {
+    display: none;
+    margin-top: 12px;
+  }
+  .btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 9999px;
+    font-size: 15.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn:hover {
+    background: var(--primary-hover);
+  }
+  .result {
+    margin-top: 24px;
+    padding: 24px;
+    background: var(--result-bg);
+    border-radius: 14px;
+    text-align: center;
+    display: none;
+    border: 1px solid var(--border);
+  }
+  .result .amount {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--primary);
+  }
+  .result .meta {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--sub);
+  }
+  .notes {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--sub);
+    line-height: 1.6;
+  }
+  .notes strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .notes ul {
+    margin: 8px 0 0 18px;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>Payout Calculator</h1>
+      <div class="subtitle">Creator earnings estimate</div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="field">
+      <label>Niche</label>
+      <select id="niche">
+        <option value="1.22">Builder & Tech — $1.22 / 1k</option>
+        <option value="1.23">Growth-on-X — $1.23 / 1k</option>
+        <option value="0.54">Finance & Crypto — $0.54 / 1k</option>
+        <option value="0.51">General — $0.51 / 1k</option>
+        <option value="0.97">Overall Median — $0.97 / 1k</option>
+        <option value="0.50">Cautious Low — $0.50 / 1k</option>
+        <option value="1.00">Cautious High — $1.00 / 1k</option>
+        <option value="custom">Custom Rate</option>
+      </select>
+      <div class="custom-field" id="customField">
+        <label style="margin-top:12px;">Custom Rate ($ per 1,000)</label>
+        <input type="number" id="customRate" step="0.01" value="0.80" min="0" placeholder="0.00">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Verified Impressions</label>
+      <input type="number" id="impressions" placeholder="e.g. 250000" min="0">
+    </div>
+
+    <button class="btn" onclick="calculate()">Calculate Payout</button>
+
+    <div class="result" id="result">
+      <div class="amount" id="amount">$0.00</div>
+      <div class="meta" id="meta">at $0.00 per 1,000 verified impressions</div>
+    </div>
+
+    <div class="notes">
+      <strong>Important Notes</strong>
+      <ul>
+        <li>Rates are medians from 34 public self-reported payouts.</li>
+        <li>Individual rates can vary significantly (15–40%+ between payouts).</li>
+        <li>Only verified impressions are monetized.</li>
+        <li>Many creators plan with a cautious $0.50–$1.00 range.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const niche = document.getElementById('niche');
+const customField = document.getElementById('customField');
+
+niche.addEventListener('change', () => {
+  customField.style.display = niche.value === 'custom' ? 'block' : 'none';
+});
+
+function calculate() {
+  const impressions = parseFloat(document.getElementById('impressions').value) || 0;
+  let rate = parseFloat(niche.value);
+
+  if (niche.value === 'custom') {
+    rate = parseFloat(document.getElementById('customRate').value) || 0;
+  }
+
+  const result = document.getElementById('result');
+  const amountEl = document.getElementById('amount');
+  const metaEl = document.getElementById('meta');
+
+  if (impressions <= 0 || rate <= 0) {
+    amountEl.textContent = 'Invalid input';
+    metaEl.textContent = 'Please enter valid impressions and rate';
+    result.style.display = 'block';
+    return;
+  }
+
+  const payout = (impressions / 1000) * rate;
+  const formatted = payout.toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  amountEl.textContent = formatted;
+  metaEl.textContent = `at $${rate.toFixed(2)} per 1,000 verified impressions`;
+  result.style.display = 'block';
+}
+</script>
+</body>
+</html>
